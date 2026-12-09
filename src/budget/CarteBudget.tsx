@@ -265,7 +265,8 @@ function FinQuinzaine({ periodeId, dateFin }: { periodeId: string; dateFin: stri
   const projets = compteEpargne ? projetsEpargne(objectifs, comptes).filter((o) => o.compteId === compteEpargne.id) : []
   const saisie = texte.trim() ? lireMontant(texte) : 0
   const { epargne, securite: versSecurite } = repartirFinQuinzaine(reste, saisie ?? 0, !!compteEpargne)
-  const tropGrand = saisie !== null && saisie > reste
+  // Reste nul ou négatif : rien à répartir, « Continuer » doit rester possible (0 > reste ne doit pas bloquer)
+  const tropGrand = reste > 0 && saisie !== null && saisie > reste
   const valider = async () => {
     setEnCours(true)
     try {
