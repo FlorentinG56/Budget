@@ -16,8 +16,8 @@ import { aujourdhui } from '../domain/dates'
 import { trierRecentes } from '../domain/operations'
 import { montantDuCarte, soldeCompte } from '../domain/soldes'
 import { indexer, useCategories, useComptes, useObjectifs, useOperations, useRecurrences, useReglages, useVoyages } from '../hooks/donnees'
-import { disponible, partDuSolde, progressionObjectif, soldeObjectif } from '../domain/epargne'
-import { ConversionEpargne, Mouvement, PageObjectif } from './Epargne'
+import { disponible, soldeObjectif } from '../domain/epargne'
+import { ConversionEpargne } from './Epargne'
 import { voyageAccueil } from '../domain/voyage'
 import { CarteVoyage } from './voyages/Voyages'
 import { useNav } from '../nav/Navigation'
@@ -25,19 +25,9 @@ import { EditionOperation } from './operations/EditionOperation'
 import { ListeOperations } from './operations/ListeOperations'
 import { EditionCompte, ListeComptes, texteSolde } from './reglages/Comptes'
 
-function Jauge({ valeur, couleur, fond, libelle }: { valeur: number; couleur: string; fond: string; libelle: string }) {
-  const pct = Math.round(Math.min(1, Math.max(0, valeur)) * 100)
-  return (
-    <div className={`mt-0.5 h-2 overflow-hidden rounded-full ${fond}`} role="progressbar" aria-label={libelle} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className={`h-full rounded-full ${couleur}`} style={{ width: `${pct}%` }} />
-    </div>
-  )
-}
-
 export function Accueil() {
   const nav = useNav()
   const [remboursement, setRemboursement] = useState(false)
-  const [mouvement, setMouvement] = useState<null | 'mise_de_cote' | 'reprise'>(null)
   const comptes = useComptes()
   const categories = useCategories()
   const operations = useOperations()
@@ -115,31 +105,6 @@ export function Accueil() {
               className="mt-2 min-h-[44px] w-full rounded-[12px] bg-bleu-pale text-[15px] font-semibold text-bleu active:opacity-70">
               💳 Rembourser la carte
             </button>
-          )}
-          {securite && (
-            <div className="mt-3 border-t border-trait pt-3">
-              <button type="button" onClick={() => nav.ouvrir(<PageObjectif id={securite.id} />)} className="block w-full text-left" aria-label="Détail de la sécurité">
-                <p className="flex items-center justify-between text-[15px] font-semibold text-encre">
-                  <span>🛟 Sécurité</span>
-                  <span className="flex items-center gap-1">{formaterMontant(montantSecurite, principal.devise)}<IconeChevron taille={16} className="text-encre-pale" /></span>
-                </p>
-                <p className="mt-1.5 flex justify-between text-[12px] text-encre-douce">
-                  <span>Part du solde du compte</span><span>{Math.round(partDuSolde(montantSecurite, solde) * 100)} %</span>
-                </p>
-                <Jauge valeur={partDuSolde(montantSecurite, solde)} couleur="bg-bleu" fond="bg-bleu-pale" libelle="Part du solde" />
-                {securite.montantCible ? (<>
-                  <p className="mt-1.5 flex justify-between text-[12px] text-encre-douce">
-                    <span>Objectif {formaterMontant(securite.montantCible, principal.devise)}</span><span>{Math.round((progressionObjectif(montantSecurite, securite.montantCible) ?? 0) * 100)} %</span>
-                  </p>
-                  <Jauge valeur={progressionObjectif(montantSecurite, securite.montantCible) ?? 0} couleur="bg-vert" fond="bg-vert-pale" libelle="Vers l’objectif" />
-                </>) : null}
-              </button>
-              <div className="mt-2.5 flex gap-2">
-                <button type="button" onClick={() => setMouvement('mise_de_cote')} className="min-h-[40px] flex-1 rounded-[10px] bg-fond text-[14px] font-semibold text-bleu active:bg-bleu-pale">+ Ajouter</button>
-                <button type="button" onClick={() => setMouvement('reprise')} className="min-h-[40px] flex-1 rounded-[10px] bg-fond text-[14px] font-semibold text-bleu active:bg-bleu-pale">− Retirer</button>
-              </div>
-              <Mouvement sens={mouvement} surFermer={() => setMouvement(null)} objectif={securite} compte={principal} solde={montantSecurite} />
-            </div>
           )}
           {carte && <RembourserCarte ouverte={remboursement} surFermer={() => setRemboursement(false)} carte={carte} compte={principal} du={du} />}
         </Carte>
