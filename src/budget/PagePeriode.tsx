@@ -4,7 +4,7 @@ import { modifierACote, modifierEnveloppe, retirerDeEnveloppe } from '../db/acti
 import { Bouton, Groupe } from '../components/formulaire'
 import { TitreSection } from '../components/ui'
 import { formaterMontant } from '../domain/argent'
-import { budgetDuJourA, depensesBudget, depensesParFinancement, periodesAVenir, previsionsPeriode, type PeriodeAVenir } from '../domain/budget'
+import { depensesBudget, depensesParFinancement, periodesAVenir, previsionsPeriode, type PeriodeAVenir } from '../domain/budget'
 import { libelleCourt, libelleJour, versISO } from '../domain/dates'
 import type { Devise } from '../domain/types'
 import { useBudget } from '../hooks/budget'
@@ -14,7 +14,6 @@ import { SuiviBudgets } from '../components/SuiviBudgets'
 import { useCategories } from '../hooks/donnees'
 import { HistoriquePeriodes, PageBilan } from './PageBilan'
 import { ChampMontant, lireMontant, versTexteMontant } from './ChampMontant'
-import { Projection } from './CarteBudget'
 
 const court = (d: string) => libelleCourt(d).replace(/ \d{4}$/, '')
 
@@ -29,7 +28,7 @@ export function PagePeriode() {
   const devise: Devise = ctx.comptes.find((c) => ctx.budget.has(c.id))?.devise ?? 'CAD'
   const ops = new Map(ctx.operations.map((o) => [o.id, o]))
 
-  // jours de la période jusqu'à aujourd'hui : dépensé vs budget du jour
+  // jours de la période jusqu'à aujourd'hui : dépensé chaque jour
   const jours: string[] = []
   // 1re période démarrée en cours de route : pas de budget « rétroactif » avant le démarrage
   for (let d = periode.demarrageLe ?? bornes.debut; d <= ctx.date; d = versISO(addDays(parseISO(d), 1))) jours.push(d)
@@ -56,7 +55,6 @@ export function PagePeriode() {
           <p className="flex justify-between"><span className="text-encre-douce">Dépensé</span><span className="font-semibold">{formaterMontant(jour.depensePeriode, devise)}</span></p>
           <p className="flex justify-between"><span className="text-encre-douce">Reste pour {jour.joursRestants} jour{jour.joursRestants > 1 ? 's' : ''}</span>
             <span className={`font-semibold ${jour.restePeriode < 0 ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(jour.restePeriode, devise)}</span></p>
-          <Projection jour={jour} devise={devise} />
         </div>
       </Groupe>
 
@@ -99,7 +97,7 @@ export function PagePeriode() {
         </div>
       </Groupe>
       <p className="px-1 text-[13px] leading-snug text-encre-pale">
-        Argent prévu pour un achat en dehors du budget du jour (chaussures…). Après la saisie d’une dépense, choisis « À côté du budget » : elle ne touche pas ton budget du jour et reste dans sa catégorie au bilan. Le reste non utilisé ira dans Sécurité en fin de période.
+        Argent prévu pour un achat en dehors du budget de la quinzaine (chaussures…). Après la saisie d’une dépense, choisis « À côté du budget » : elle ne touche pas ton budget de la quinzaine et reste dans sa catégorie au bilan. Le reste non utilisé ira dans Sécurité en fin de période.
       </p>
 
       <TitreSection>Charges de la période</TitreSection>
@@ -129,20 +127,17 @@ export function PagePeriode() {
       <Groupe>
         {[...jours].reverse().map((d) => {
           const depense = depensesBudget(ctx.operations, ctx.budget, d, d)
-          const budgetJ = budgetDuJourA(enveloppe, ctx.operations, ctx.budget, bornes, d)
-          const ok = depense <= budgetJ
           return (
             <div key={d} className="flex min-h-[46px] items-center justify-between px-4 py-2 text-[15px]">
               <span className="text-encre">{libelleJour(d, ctx.date)}</span>
               <span className="text-right">
-                <span className={`font-semibold ${d === ctx.date ? 'text-encre' : ok ? 'text-vert' : 'text-rouge'}`}>{formaterMontant(depense, devise)}</span>
-                <span className="text-[13px] text-encre-pale"> / {formaterMontant(budgetJ, devise)}</span>
+                <span className="font-semibold text-encre">{formaterMontant(depense, devise)}</span>
               </span>
             </div>
           )
         })}
       </Groupe>
-      <p className="px-1 text-[13px] text-encre-pale">Dépensé ce jour-là / budget du jour. Vert : budget respecté.</p>
+      <p className="px-1 text-[13px] text-encre-pale">Dépensé chaque jour sur le budget de la quinzaine.</p>
 
       <div className="flex gap-2">
         <Bouton variante="secondaire" onClick={() => nav.ouvrir(<PageBilan periodeId={periode.id} />)}>Par catégorie</Bouton>

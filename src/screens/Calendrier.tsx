@@ -5,7 +5,7 @@ import { LigneOperation } from '../components/LigneOperation'
 import { IconeChevron } from '../components/Icones'
 import { Ecran } from '../components/ui'
 import { formaterMontant } from '../domain/argent'
-import { budgetDuJourA, depensesBudget, enveloppeEffective } from '../domain/budget'
+import { depensesBudget } from '../domain/budget'
 import { libelleJour } from '../domain/dates'
 import { evenementsPrevus, grilleMois, montantCompact, premierJourNegatif, type JourProjete } from '../domain/projection'
 import { soldeCompte } from '../domain/soldes'
@@ -60,18 +60,13 @@ export function Calendrier() {
   const negatif = premierJourNegatif(projection)
   const jourChoisi = selection ?? aujourdhui
 
-  // jours passés : dépensé et budget du jour de la période qui contenait ce jour
+  // jours passés : dépensé ce jour-là (plus de budget par jour : budget de la quinzaine)
   const infosPasse = (d: DateISO) => {
     const depense = vue.budget
       ? depensesBudget(ctx.operations, vue.comptes, d, d)
       : ctx.operations.filter((o) => o.type === 'depense' && o.date === d && vue.comptes.has(o.compteId)).reduce((s, o) => s + o.montant, 0)
-    let budget: number | undefined
-    if (vue.budget) {
-      const p = ctx.periodes.find((x) => x.dateDebut <= d && d <= x.dateFin && (!x.demarrageLe || d >= x.demarrageLe))
-      if (p) budget = budgetDuJourA(enveloppeEffective(p, ctx.operations), ctx.operations, vue.comptes, { debut: p.dateDebut, fin: p.dateFin }, d)
-    }
     const solde = comptesVue.reduce((s, c) => s + soldeCompte(c, ctx.operations, d), 0)
-    return { depense, budget, solde }
+    return { depense, solde }
   }
 
   return (
@@ -117,7 +112,7 @@ export function Calendrier() {
             const proj = projection.get(d)
             const evs = futur ? { r: (proj?.revenus ?? 0) > 0, c: (proj?.charges ?? 0) > 0 } : pointsReels(ctx.operations, vue.comptes, d)
             const info = passe ? infosPasse(d) : undefined
-            const a = apparenceCase({ date: d, aujourdhui, depense: info?.depense, budgetJour: info?.budget, soldeProjete: proj?.solde })
+            const a = apparenceCase({ date: d, aujourdhui, depense: info?.depense, soldeProjete: proj?.solde })
             const choisi = d === jourChoisi
             const fond = { passe: 'bg-white', aujourdhui: 'bg-white', futur: 'bg-bleu-trespale', negatif: 'bg-rouge-pale' }[a.fond]
             const ton = { respecte: 'text-vert-fonce', depasse: 'text-rouge-fonce', neutre: 'text-encre-douce', projete: 'text-encre-douce', negatif: 'text-rouge-fonce' }[a.ton]
@@ -141,8 +136,6 @@ export function Calendrier() {
         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 px-1 text-[12px] text-encre-douce">
           <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-trait bg-white" />Passé : dépensé</span>
           <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 shrink-0 rounded-[4px] bg-bleu-trespale ring-1 ring-trait" />À venir : solde projeté</span>
-          {vue.budget && <span className="flex items-center gap-1.5"><b className="text-vert-fonce">12</b> budget du jour respecté</span>}
-          {vue.budget && <span className="flex items-center gap-1.5"><b className="text-rouge-fonce">48</b> budget du jour dépassé</span>}
           <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 shrink-0 rounded-[4px] bg-rouge-pale" />Solde projeté négatif</span>
           <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-rouge" /> charge <span className="ml-1 h-1.5 w-1.5 rounded-full bg-vert" /> revenu</span>
         </div>
@@ -175,7 +168,7 @@ function pointsReels(ops: Operation[], comptes: Set<string>, d: DateISO) {
 
 function DetailJour({ date, aujourdhui, vue, projection, infoPasse, operations, prevus, comptes, categories, surOuvrir }: {
   date: DateISO; aujourdhui: DateISO; vue: Vue; projection?: JourProjete
-  infoPasse?: { depense: number; budget?: number; solde: number }
+  infoPasse?: { depense: number; solde: number }
   operations: Operation[]; prevus: ReturnType<typeof evenementsPrevus>
   comptes: Map<string, Compte>; categories: Parameters<typeof LigneOperation>[0]['categories']; surOuvrir: (op: Operation) => void
 }) {
@@ -190,11 +183,8 @@ function DetailJour({ date, aujourdhui, vue, projection, infoPasse, operations, 
         </div>
         {solde !== undefined && <p className={`text-[22px] font-bold ${solde < 0 ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(solde, vue.devise)}</p>}
       </div>
-      {passe && infoPasse?.budget !== undefined && (
-        <p className="px-4 pb-2 text-[14px] text-encre-douce">
-          Dépensé {formaterMontant(infoPasse.depense, vue.devise)} pour un budget du jour de {formaterMontant(infoPasse.budget, vue.devise)}
-          <span className={infoPasse.depense <= infoPasse.budget ? 'text-vert' : 'text-rouge'}>{infoPasse.depense <= infoPasse.budget ? ' ✓' : ' ✗'}</span>
-        </p>
+      {passe && infoPasse && infoPasse.depense > 0 && (
+        <p className="px-4 pb-2 text-[14px] text-encre-douce">Dépensé ce jour-là : {formaterMontant(infoPasse.depense, vue.devise)}</p>
       )}
       <div className="divide-y divide-trait border-t border-trait">
         {operations.map((op) => <LigneOperation key={op.id} op={op} comptes={comptes} categories={categories} surClic={() => surOuvrir(op)} />)}
@@ -208,7 +198,7 @@ function DetailJour({ date, aujourdhui, vue, projection, infoPasse, operations, 
         ))}
         {!passe && projection && projection.depenseEstimee > 0 && (
           <div className="flex min-h-[48px] items-center justify-between px-4 py-2 text-[15px]">
-            <span className="text-encre-douce">{date === aujourdhui ? 'Reste du budget du jour (supposé dépensé)' : 'Dépenses du quotidien estimées'}</span>
+            <span className="text-encre-douce">{date === aujourdhui ? 'Dépenses du quotidien estimées (budget de la quinzaine)' : 'Dépenses du quotidien estimées'}</span>
             <span className="font-semibold text-encre-douce">{formaterMontant(-projection.depenseEstimee, vue.devise)}</span>
           </div>
         )}

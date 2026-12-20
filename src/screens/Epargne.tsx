@@ -323,7 +323,7 @@ export function PageObjectif({ id }: { id: string }) {
       )}
       {securite && (
         <p className="px-1 text-[13px] leading-snug text-encre-pale">
-          Argent laissé sur {compte.nom} pour les imprévus. Il augmente à chaque fin de quinzaine (ce que tu n’épargnes pas) ou quand tu l’ajoutes à la main. Pour un imprévu, saisis la dépense puis choisis « Payé avec la sécurité » : elle est retirée d’ici sans toucher ton budget du jour.
+          Argent laissé sur {compte.nom} pour les imprévus. Il augmente à chaque fin de quinzaine (ce que tu n’épargnes pas) ou quand tu l’ajoutes à la main. Pour un imprévu, saisis la dépense puis choisis « Payé avec la sécurité » : elle est retirée d’ici sans toucher ton budget de la quinzaine.
         </p>
       )}
 

@@ -35,7 +35,7 @@ export function CarteBudget({ devise }: { devise: Devise }) {
       <button type="button" onClick={() => nav.ouvrir(<ListeRecurrences genre="revenus" />)} className="flex items-center gap-3 rounded-carte bg-white p-4 text-left shadow-carte active:bg-fond">
         <span className="text-[26px]">📆</span>
         <span className="flex-1">
-          <span className="block text-[17px] font-semibold text-encre">Budget du jour</span>
+          <span className="block text-[17px] font-semibold text-encre">Budget de la quinzaine</span>
           <span className="block text-[14px] leading-snug text-encre-douce">Ajoute ton salaire dans Revenus récurrents : chaque période va d’une paie à la suivante.</span>
         </span>
         <IconeChevron taille={20} className="text-encre-pale" />
@@ -43,7 +43,7 @@ export function CarteBudget({ devise }: { devise: Devise }) {
     )
     case 'avant': return (
       <div className="rounded-carte bg-white p-4 shadow-carte">
-        <p className="text-[17px] font-semibold text-encre">Budget du jour</p>
+        <p className="text-[17px] font-semibold text-encre">Budget de la quinzaine</p>
         <p className="text-[15px] text-encre-douce">La première période commencera à ta paie{etat.prochaine ? ` du ${court(etat.prochaine)}` : ''}.</p>
       </div>
     )
@@ -51,17 +51,17 @@ export function CarteBudget({ devise }: { devise: Devise }) {
     case 'a_valider': return <Validation etat={etat} devise={devise} />
     case 'actif': {
       const { jour, enveloppe, bornes } = etat
-      const negatif = jour.resteAujourdhui < 0
+      // Budget de la quinzaine (plus de budget par jour) : paie − charges de la période − dépenses déjà faites
+      const negatif = jour.restePeriode < 0
       return (
         <button type="button" onClick={() => nav.ouvrir(<PagePeriode />)} className="block w-full rounded-carte bg-white p-4 text-left shadow-carte active:bg-fond">
           <p className="flex items-center justify-between text-[14px] font-medium text-encre-douce">
-            <span>Tu peux encore dépenser aujourd’hui</span><IconeChevron taille={18} className="text-encre-pale" />
+            <span>{negatif ? 'Budget de la quinzaine dépassé de' : 'Il te reste à dépenser sur la quinzaine'}</span><IconeChevron taille={18} className="text-encre-pale" />
           </p>
-          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(jour.resteAujourdhui, devise)}</p>
+          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(Math.abs(jour.restePeriode), devise)}</p>
           <p className="text-[14px] text-encre-douce">
-            Budget du jour {formaterMontant(jour.budgetJour, devise)}{jour.depenseAujourdhui > 0 && <> · dépensé {formaterMontant(jour.depenseAujourdhui, devise)}</>}
+            Sur {formaterMontant(enveloppe, devise)}, charges déjà retirées{jour.depenseAujourdhui > 0 && <> · dépensé aujourd’hui {formaterMontant(jour.depenseAujourdhui, devise)}</>}
           </p>
-          {jour.budgetJoursSuivants !== undefined && <Projection jour={jour} devise={devise} />}
           {etat.resteACote !== undefined && (
             <p className="mt-2 flex items-center justify-between rounded-[10px] bg-fond px-3 py-2 text-[14px]">
               <span className="text-encre">🛍️ Non affecté</span>

@@ -108,3 +108,12 @@ Complète le cahier des charges. Formulées de façon générale : aucune donné
 | Photos dans la sauvegarde | Case « Inclure les photos » cochée par défaut (affichée s'il y a des photos), avec la taille estimée du fichier. Une sauvegarde sans photos restaure les biens et garde les photos de cet iPhone qui sont encore utilisées. Les photos qui ne servent plus (formulaire abandonné, bien supprimé) sont effacées à l'ouverture de l'app et après une restauration |
 | Inventaire pour l'assurance | PDF A4 créé sur l'iPhone (bibliothèque jsPDF, chargée seulement à la demande ; aucun serveur), enregistré via le menu Partager (Fichiers, iCloud Drive, courriel). Biens actifs par catégorie : photo, nom, catégorie, date d'acquisition, prix, valeur actuelle, numéro de série, état, photo de la facture. Date en en-tête, totaux par devise (prix d'achat et valeur actuelle) à la fin, numéro de page en pied de page |
 | Épargner / Retirer | Deux boutons dans Patrimoine → Épargne : « Épargner » (compte principal → compte épargne) et « Retirer » (compte épargne → compte principal), montant et date ; un vrai virement, avec le rappel de le refaire à la banque. Projet facultatif : il reçoit ou perd le même montant (si le retrait dépasse l'argent hors projets, l'app invite à choisir le projet). Supprimer le virement annule aussi le mouvement du projet. L'argent retiré redevient disponible sur l'accueil |
+
+## 2026-12-20 — Fin du budget par jour : budget de la quinzaine
+
+Le budget par jour n'était pas cohérent avec la vie réelle (une grosse épicerie met le jour à −100 $ pour 10 $ de budget). On n'affiche plus que le **reste à dépenser sur la quinzaine** : à la paie, paie − charges de la période = budget de la quinzaine (validation inchangée) ; chaque dépense le fait baisser. Avant la paie suivante, la fin de quinzaine (inchangée) répartit le solde entre épargne et sécurité.
+
+- Accueil : le grand chiffre = reste de la quinzaine (en rouge si dépassé), plus de « budget du jour » ni de « jours suivants ».
+- Alerte « Budget de la quinzaine dépassé » (au lieu du budget du jour).
+- Calendrier, page de la période, bilan, revue du mois : plus de jugement jour par jour (vert / rouge), seulement le dépensé.
+- Le calcul interne du budget par jour reste dans `domain/budget.ts` (projection du solde, voyages).

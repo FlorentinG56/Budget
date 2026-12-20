@@ -123,7 +123,7 @@ export function Confirmation({ op, categories, devise, nomCompte, surFermer, sur
               })}
             </div>
           )}
-          {choix !== '' && <p className="mt-1 px-1 text-[12px] leading-snug text-encre-pale">Hors budget du jour, toujours dans sa catégorie au bilan.
+          {choix !== '' && <p className="mt-1 px-1 text-[12px] leading-snug text-encre-pale">Hors budget de la quinzaine, toujours dans sa catégorie au bilan.
             {choix === 'securite' && ' Retirée de ta sécurité.'}
             {(choix === 'epargne' || choix.startsWith('projet:')) && compteEpargne && <> Un virement de {formaterMontant(op.montant, devise)} de {compteEpargne.nom} vers ton compte est enregistré : <b className="text-encre">fais-le aussi à ta banque</b>.</>}
           </p>}

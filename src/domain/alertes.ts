@@ -33,7 +33,7 @@ export interface ParamsAlertes {
   recurrences: Recurrence[]
   operations: Operation[]
   comptes: Compte[]
-  resteAujourdhui?: number // budget du jour : négatif = dépassé
+  restePeriode?: number // budget de la quinzaine : négatif = dépassé
   devise: Devise
   projection?: Map<DateISO, JourProjete> // solde projeté du compte du budget
   derniereSauvegarde?: number // horodatage
@@ -54,10 +54,10 @@ export function calculerAlertes(p: ParamsAlertes): Alerte[] {
   const alertes: Alerte[] = []
   const devises = new Map(p.comptes.map((c) => [c.id, c.devise]))
 
-  // 1. Budget du jour dépassé
-  if (p.resteAujourdhui !== undefined && p.resteAujourdhui < 0) {
+  // 1. Budget de la quinzaine dépassé
+  if (p.restePeriode !== undefined && p.restePeriode < 0) {
     alertes.push({ id: `depasse-${p.aujourdhui}`, niveau: 'danger', icone: '🔴', cible: 'periode',
-      texte: `Budget du jour dépassé de ${formaterMontant(-p.resteAujourdhui, p.devise)}` })
+      texte: `Budget de la quinzaine dépassé de ${formaterMontant(-p.restePeriode, p.devise)}` })
   }
 
   // 2. Solde projeté négatif (premier jour)

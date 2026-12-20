@@ -5,7 +5,7 @@ import { Groupe } from '../components/formulaire'
 import { LigneOperation } from '../components/LigneOperation'
 import { TitreSection } from '../components/ui'
 import { formaterMontant } from '../domain/argent'
-import { bilanPeriode, depensesParCategorie, depensesParFinancement, joursRespectes, resteACote } from '../domain/budget'
+import { bilanPeriode, depensesParCategorie, depensesParFinancement, resteACote } from '../domain/budget'
 import { libelleCourt } from '../domain/dates'
 import type { Devise, Periode } from '../domain/types'
 import { useContexteBudget } from '../hooks/budget'
@@ -32,7 +32,6 @@ function ContenuBilan({ periode, ctx, categories }: { periode: Periode; ctx: Non
   const fin = enCours ? ctx.date : periode.dateFin
   const precedente = ctx.periodes.filter((p) => p.dateFin < periode.dateDebut).sort((a, b) => b.dateFin.localeCompare(a.dateFin))[0]
   const bilan = bilanPeriode(periode, ctx.operations, ctx.budget)
-  const jours = joursRespectes(periode, ctx.operations, ctx.budget, fin)
   const lignes = depensesParCategorie(ctx.operations, ctx.budget, periode.dateDebut, fin, precedente ? { debut: precedente.dateDebut, fin: precedente.dateFin } : undefined)
   const max = Math.max(1, ...lignes.map((l) => l.montant))
   const fin2 = depensesParFinancement(ctx.operations, ctx.budget, periode.dateDebut, fin)
@@ -50,7 +49,6 @@ function ContenuBilan({ periode, ctx, categories }: { periode: Periode; ctx: Non
             <span className="font-semibold">{enCours ? 'Reste' : bilan.ecart > 0 ? (periode.affectationFin === 'epargne' ? 'Reste → épargne' : 'Reste du budget') : bilan.ecart < 0 ? 'Dépassement' : 'Pile dans le budget'}</span>
             <span className={`text-[18px] font-bold ${bilan.ecart > 0 ? 'text-vert' : bilan.ecart < 0 ? 'text-rouge' : ''}`}>{formaterMontant(enCours ? bilan.ecart : Math.abs(bilan.ecart), devise)}</span>
           </p>
-          <p className="flex justify-between"><span className="text-encre-douce">Jours dans le budget du jour</span><span className="font-semibold">{jours.respectes} / {jours.total}</span></p>
           {periode.epargneMiseDeCote > 0 && <p className="flex justify-between"><span className="text-encre-douce">Mis de côté à la paie</span><span className="font-semibold">{formaterMontant(periode.epargneMiseDeCote, devise)}</span></p>}
           {(periode.aCote || fin2.aCote > 0) ? (<>
             <p className="flex justify-between border-t border-trait pt-1.5"><span className="text-encre-douce">🛍️ Non affecté</span><span className="font-semibold">{formaterMontant(periode.aCote ?? 0, devise)}</span></p>
@@ -69,7 +67,7 @@ function ContenuBilan({ periode, ctx, categories }: { periode: Periode; ctx: Non
 
       <TitreSection>Dépenses par catégorie</TitreSection>
       {(fin2.aCote > 0 || fin2.epargne > 0) && (
-        <p className="-mt-1 px-1 text-[13px] text-encre-pale">Toutes les dépenses : budget du jour ({formaterMontant(fin2.budget, devise)}), à côté ({formaterMontant(fin2.aCote, devise)}) et payées avec l’épargne ({formaterMontant(fin2.epargne, devise)}).</p>
+        <p className="-mt-1 px-1 text-[13px] text-encre-pale">Toutes les dépenses : budget de la quinzaine ({formaterMontant(fin2.budget, devise)}), à côté ({formaterMontant(fin2.aCote, devise)}) et payées avec l’épargne ({formaterMontant(fin2.epargne, devise)}).</p>
       )}
       {lignes.length === 0 ? <p className="px-1 text-[15px] text-encre-douce">Aucune dépense.</p> : (
         <Groupe>

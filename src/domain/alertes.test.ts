@@ -38,9 +38,9 @@ describe('bandeaux d’alerte', () => {
     expect(textes({ recurrences: recs })).toEqual(['Demain : Assurance FR – 45,00 €', 'Dans 2 jours : Loyer – 1 200,00 $'])
     expect(textes({ recurrences: recs, delaiJours: 0 })).toEqual([])
   })
-  it('budget du jour dépassé', () => {
-    expect(textes({ resteAujourdhui: -1200 })).toEqual(['Budget du jour dépassé de 12,00 $'])
-    expect(textes({ resteAujourdhui: 0 })).toEqual([])
+  it('budget de la quinzaine dépassé', () => {
+    expect(textes({ restePeriode: -1200 })).toEqual(['Budget de la quinzaine dépassé de 12,00 $'])
+    expect(textes({ restePeriode: 0 })).toEqual([])
   })
   it('solde projeté négatif ce soir', () => {
     const projection = new Map([['2026-11-28', { date: '2026-11-28', solde: -1, revenus: 0, charges: 0, depenseEstimee: 0 }]])

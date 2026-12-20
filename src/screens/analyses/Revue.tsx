@@ -24,7 +24,7 @@ function Comparaison({ montant, reference, libelle, devise }: { montant: number;
   )
 }
 
-/** Revue d'un mois écoulé (comptes du budget du jour). L'ouvrir la marque comme vue (fin du bandeau). */
+/** Revue d'un mois écoulé (comptes du budget de la quinzaine). L'ouvrir la marque comme vue (fin du bandeau). */
 export function PageRevue({ mois }: { mois: Mois }) {
   const ctx = useContexteBudget()
   const objectifs = useObjectifs()
@@ -54,7 +54,6 @@ export function PageRevue({ mois }: { mois: Mois }) {
       <div className="grid grid-cols-2 gap-2 rounded-carte bg-white p-3 shadow-carte">
         {tuile('Revenus', formaterMontant(r.resume.revenus, devise))}
         {tuile('Épargne mise de côté', formaterMontant(r.resume.epargne, devise))}
-        <div className="col-span-2">{tuile('Jours dans le budget du jour', r.jours.total ? `${r.jours.respectes} sur ${r.jours.total}` : '—')}</div>
       </div>
 
       <TitreSection>Top 3 des catégories</TitreSection>
@@ -86,7 +85,7 @@ export function PageRevue({ mois }: { mois: Mois }) {
           ))}
         </Groupe>
       </>)}
-      <p className="px-1 text-[13px] text-encre-pale">Comptes du budget du jour. En rouge : plus que la référence, en vert : moins.</p>
+      <p className="px-1 text-[13px] text-encre-pale">Comptes du budget de la quinzaine. En rouge : plus que la référence, en vert : moins.</p>
     </Page>
   )
 }

@@ -106,7 +106,7 @@ export function EditionCategorie({ id }: { id?: string }) {
           <Saisie inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Aucun" aria-label="Budget mensuel de la catégorie" />
         </Champ>
       </Groupe>
-      <p className="-mt-1 px-1 text-[13px] leading-snug text-encre-pale">Toutes les dépenses de la catégorie (et de ses sous-catégories) sur le compte du budget du jour et sa carte comptent, y compris celles « à côté du budget » ou payées avec l’épargne. Les charges fixes ne comptent pas.</p>
+      <p className="-mt-1 px-1 text-[13px] leading-snug text-encre-pale">Toutes les dépenses de la catégorie (et de ses sous-catégories) sur le compte du budget de la quinzaine et sa carte comptent, y compris celles « à côté du budget » ou payées avec l’épargne. Les charges fixes ne comptent pas.</p>
 
       {existante && (
         <>
