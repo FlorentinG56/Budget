@@ -117,3 +117,4 @@ Le budget par jour n'était pas cohérent avec la vie réelle (une grosse épice
 - Accueil : bloc « Solde après charges de la quinzaine » avec départ, dépensé, reste ; « Dépassé de … » en rouge si le reste est négatif. Alerte « Solde après charges de la quinzaine dépassé ».
 - Calendrier, page de la période, bilan, revue du mois : plus de jugement jour par jour (vert / rouge), seulement le dépensé.
 - Le calcul interne du budget par jour reste dans `domain/budget.ts` (projection du solde, voyages).
+- 2026-12-20 (suite) : un seul **solde de départ** = budget validé + non affecté ; la ligne « Non affecté » disparaît de l'accueil. Dépensé = départ − reste (dépenses dans le budget et « à côté »). Nouveau bloc « Dépenses par catégorie » de la quinzaine sur l'accueil (entre le solde après charges et le compte), avec le détail par sous-catégorie au toucher. Plus aucune mention de « budget du jour » ni « budget de la quinzaine » dans les textes (hors voyages).

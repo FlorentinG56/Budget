@@ -35,7 +35,7 @@ export function CarteBudget({ devise }: { devise: Devise }) {
       <button type="button" onClick={() => nav.ouvrir(<ListeRecurrences genre="revenus" />)} className="flex items-center gap-3 rounded-carte bg-white p-4 text-left shadow-carte active:bg-fond">
         <span className="text-[26px]">📆</span>
         <span className="flex-1">
-          <span className="block text-[17px] font-semibold text-encre">Budget de la quinzaine</span>
+          <span className="block text-[17px] font-semibold text-encre">Solde après charges</span>
           <span className="block text-[14px] leading-snug text-encre-douce">Ajoute ton salaire dans Revenus récurrents : chaque période va d’une paie à la suivante.</span>
         </span>
         <IconeChevron taille={20} className="text-encre-pale" />
@@ -43,7 +43,7 @@ export function CarteBudget({ devise }: { devise: Devise }) {
     )
     case 'avant': return (
       <div className="rounded-carte bg-white p-4 shadow-carte">
-        <p className="text-[17px] font-semibold text-encre">Budget de la quinzaine</p>
+        <p className="text-[17px] font-semibold text-encre">Solde après charges</p>
         <p className="text-[15px] text-encre-douce">La première période commencera à ta paie{etat.prochaine ? ` du ${court(etat.prochaine)}` : ''}.</p>
       </div>
     )
@@ -52,25 +52,23 @@ export function CarteBudget({ devise }: { devise: Devise }) {
     case 'actif': {
       const { jour, enveloppe, bornes } = etat
       // Solde après charges de la quinzaine (plus de budget par jour) : paie − charges de la période ; il baisse à chaque dépense
-      const negatif = jour.restePeriode < 0
+      // Un seul solde de départ : budget validé + non affecté (laissé sur le compte à la paie)
+      const reste = jour.restePeriode + (etat.resteACote ?? 0)
+      const depart = enveloppe + (etat.periode.aCote ?? 0)
+      const depense = depart - reste
+      const negatif = reste < 0
       return (
         <button type="button" onClick={() => nav.ouvrir(<PagePeriode />)} className="block w-full rounded-carte bg-white p-4 text-left shadow-carte active:bg-fond">
           <p className="flex items-center justify-between text-[14px] font-medium text-encre-douce">
             <span>Solde après charges de la quinzaine</span><IconeChevron taille={18} className="text-encre-pale" />
           </p>
-          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(jour.restePeriode, devise)}</p>
-          {negatif && <p className="text-[15px] font-semibold text-rouge">Dépassé de {formaterMontant(-jour.restePeriode, devise)}</p>}
+          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(reste, devise)}</p>
+          {negatif && <p className="text-[15px] font-semibold text-rouge">Dépassé de {formaterMontant(-reste, devise)}</p>}
           <div className="mt-2 grid grid-cols-3 gap-2 rounded-[10px] bg-fond px-3 py-2 text-[13px]">
-            <span className="flex flex-col"><span className="text-encre-douce">Départ</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(enveloppe, devise)}</span></span>
-            <span className="flex flex-col"><span className="text-encre-douce">Dépensé</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(jour.depensePeriode, devise)}</span></span>
-            <span className="flex flex-col"><span className="text-encre-douce">Reste</span><span className={`text-[15px] font-semibold ${negatif ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(jour.restePeriode, devise)}</span></span>
+            <span className="flex flex-col"><span className="text-encre-douce">Départ</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(depart, devise)}</span></span>
+            <span className="flex flex-col"><span className="text-encre-douce">Dépensé</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(depense, devise)}</span></span>
+            <span className="flex flex-col"><span className="text-encre-douce">Reste</span><span className={`text-[15px] font-semibold ${negatif ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(reste, devise)}</span></span>
           </div>
-          {etat.resteACote !== undefined && (
-            <p className="mt-2 flex items-center justify-between rounded-[10px] bg-fond px-3 py-2 text-[14px]">
-              <span className="text-encre">🛍️ Non affecté</span>
-              <span className={`font-bold ${etat.resteACote < 0 ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(etat.resteACote, devise)}</span>
-            </p>
-          )}
           <div className="mt-3 space-y-2.5">
             <div>
               <p className="mb-1 flex justify-between text-[13px] text-encre-douce">
@@ -81,9 +79,9 @@ export function CarteBudget({ devise }: { devise: Devise }) {
             <div>
               <p className="mb-1 flex justify-between text-[13px] text-encre-douce">
                 <span>Part dépensée</span>
-                <span className={jour.restePeriode < 0 ? 'text-rouge' : ''}>{enveloppe > 0 ? Math.round((jour.depensePeriode / enveloppe) * 100) : 100} %</span>
+                <span className={negatif ? 'text-rouge' : ''}>{depart > 0 ? Math.round((depense / depart) * 100) : 100} %</span>
               </p>
-              <Barre valeur={enveloppe > 0 ? jour.depensePeriode / enveloppe : 1} couleur={jour.restePeriode < 0 ? 'bg-rouge' : 'bg-bleu'} />
+              <Barre valeur={depart > 0 ? depense / depart : 1} couleur={negatif ? 'bg-rouge' : 'bg-bleu'} />
             </div>
           </div>
         </button>

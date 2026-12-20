@@ -9,7 +9,7 @@ import type { Devise, Frequence, TypeCompte } from '../domain/types'
 import { useComptes } from '../hooks/donnees'
 
 /**
- * Parcours d'accueil d'un nouvel utilisateur (après la création du code) : comptes, compte du budget de la quinzaine
+ * Parcours d'accueil d'un nouvel utilisateur (après la création du code) : comptes, compte du solde après charges
  * et carte liée, budget par période, paie. Rien n'est prérempli : l'app ne suppose rien de la personne.
  */
 
@@ -110,7 +110,7 @@ function ChoixBudget({ courants, cartes, surSuite }: { courants: { id: string; n
   const [compteId, setCompteId] = useState(courants[0]?.id ?? '')
   const [carteId, setCarteId] = useState(cartes[0]?.id ?? '')
   return (
-    <Etape numero={2} titre="Le budget de la quinzaine" texte="À chaque paie, l’app retire les charges et te dit combien il te reste à dépenser jusqu’à la paie suivante sur ce compte. Les achats faits avec la carte liée comptent aussi.">
+    <Etape numero={2} titre="Le solde après charges" texte="À chaque paie, l’app retire les charges et te dit combien il te reste à dépenser jusqu’à la paie suivante sur ce compte. Les achats faits avec la carte liée comptent aussi.">
       <Groupe>
         <Champ libelle="Compte du quotidien">
           <Choix value={compteId} onChange={(e) => setCompteId(e.target.value)}>{courants.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}</Choix>

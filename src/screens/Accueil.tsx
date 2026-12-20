@@ -8,6 +8,7 @@ import { IconeChevron } from '../components/Icones'
 import { LigneOperation } from '../components/LigneOperation'
 import { Carte, Ecran, TitreSection } from '../components/ui'
 import { CarteBudget } from '../budget/CarteBudget'
+import { DepensesQuinzaine } from '../budget/DepensesQuinzaine'
 import { RembourserCarte } from '../budget/RembourserCarte'
 import { useState } from 'react'
 import { formaterMontant } from '../domain/argent'
@@ -87,6 +88,7 @@ export function Accueil() {
 
       {voyage && mapComptes.get(voyage.compteId) && <CarteVoyage voyage={voyage} compte={mapComptes.get(voyage.compteId)!} />}
       <CarteBudget devise={principal?.devise ?? 'CAD'} />
+      <DepensesQuinzaine devise={principal?.devise ?? 'CAD'} />
 
       {principal && (
         <Carte>

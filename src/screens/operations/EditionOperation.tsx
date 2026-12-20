@@ -29,7 +29,7 @@ export function EditionOperation({ id }: { id: string }) {
   const [categorieId, setCategorieId] = useState('')
   const [sousCategorieId, setSousCategorieId] = useState('')
   const [note, setNote] = useState('')
-  const [choix, setChoix] = useState<ChoixImprevu>('') // '' : comptée dans le budget de la quinzaine ; sinon imprévu payé comment
+  const [choix, setChoix] = useState<ChoixImprevu>('') // '' : comptée dans le solde après charges ; sinon imprévu payé comment
   const objectifs = useObjectifs()
   const reglages = useReglages()
   const [confirmerSuppression, setConfirmer] = useState(false)
@@ -133,7 +133,7 @@ export function EditionOperation({ id }: { id: string }) {
         const ancien = choix.startsWith('objectif:') ? (objectifs ?? []).find((o) => `objectif:${o.id}` === choix) : undefined
         return (
           <Groupe>
-            <Champ libelle="Budget de la quinzaine" aide={choix ? 'Imprévu : hors budget de la quinzaine, toujours dans sa catégorie' : undefined}>
+            <Champ libelle="Solde après charges" aide={choix ? 'Imprévu : hors solde après charges, toujours dans sa catégorie' : undefined}>
               <Choix value={choix} onChange={(e) => setChoix(e.target.value as ChoixImprevu)} aria-label="Payé comment">
                 <option value="">Comptée</option>
                 <option value="solde">Imprévu · {c?.type === 'carte_credit' ? 'carte de crédit' : 'solde du compte'}</option>

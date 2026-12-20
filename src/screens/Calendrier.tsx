@@ -60,7 +60,7 @@ export function Calendrier() {
   const negatif = premierJourNegatif(projection)
   const jourChoisi = selection ?? aujourdhui
 
-  // jours passés : dépensé ce jour-là (plus de budget par jour : budget de la quinzaine)
+  // jours passés : dépensé ce jour-là (plus de budget par jour : solde après charges)
   const infosPasse = (d: DateISO) => {
     const depense = vue.budget
       ? depensesBudget(ctx.operations, vue.comptes, d, d)
@@ -198,7 +198,7 @@ function DetailJour({ date, aujourdhui, vue, projection, infoPasse, operations, 
         ))}
         {!passe && projection && projection.depenseEstimee > 0 && (
           <div className="flex min-h-[48px] items-center justify-between px-4 py-2 text-[15px]">
-            <span className="text-encre-douce">{date === aujourdhui ? 'Dépenses du quotidien estimées (budget de la quinzaine)' : 'Dépenses du quotidien estimées'}</span>
+            <span className="text-encre-douce">{date === aujourdhui ? 'Dépenses du quotidien estimées (solde après charges)' : 'Dépenses du quotidien estimées'}</span>
             <span className="font-semibold text-encre-douce">{formaterMontant(-projection.depenseEstimee, vue.devise)}</span>
           </div>
         )}

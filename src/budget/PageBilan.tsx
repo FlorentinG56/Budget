@@ -67,7 +67,7 @@ function ContenuBilan({ periode, ctx, categories }: { periode: Periode; ctx: Non
 
       <TitreSection>Dépenses par catégorie</TitreSection>
       {(fin2.aCote > 0 || fin2.epargne > 0) && (
-        <p className="-mt-1 px-1 text-[13px] text-encre-pale">Toutes les dépenses : budget de la quinzaine ({formaterMontant(fin2.budget, devise)}), à côté ({formaterMontant(fin2.aCote, devise)}) et payées avec l’épargne ({formaterMontant(fin2.epargne, devise)}).</p>
+        <p className="-mt-1 px-1 text-[13px] text-encre-pale">Toutes les dépenses : solde après charges ({formaterMontant(fin2.budget, devise)}), à côté ({formaterMontant(fin2.aCote, devise)}) et payées avec l’épargne ({formaterMontant(fin2.epargne, devise)}).</p>
       )}
       {lignes.length === 0 ? <p className="px-1 text-[15px] text-encre-douce">Aucune dépense.</p> : (
         <Groupe>

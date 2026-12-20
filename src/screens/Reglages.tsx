@@ -75,7 +75,7 @@ export function Reglages() {
         <Ligne libelle="Prévenir des charges" valeur={reglages ? (reglages.delaiAlerteJours === 0 ? 'Jamais' : `${reglages.delaiAlerteJours} jour${reglages.delaiAlerteJours > 1 ? 's' : ''} avant`) : '…'} surClic={() => setModal('alerte')} />
         <Ligne libelle="Rappel de sauvegarde" valeur={reglages ? (reglages.rappelSauvegardeJours === 0 ? 'Jamais' : `Tous les ${reglages.rappelSauvegardeJours} jours`) : '…'} surClic={() => setModal('rappel')} />
       </Groupe>
-      <p className="px-1 text-[13px] leading-snug text-encre-pale">Les bandeaux s’affichent en haut de l’accueil : charges à venir, budget de la quinzaine dépassé, solde projeté négatif, fin d’un crédit. Touche × pour en masquer un jusqu’au lendemain.</p>
+      <p className="px-1 text-[13px] leading-snug text-encre-pale">Les bandeaux s’affichent en haut de l’accueil : charges à venir, solde après charges dépassé, solde projeté négatif, fin d’un crédit. Touche × pour en masquer un jusqu’au lendemain.</p>
 
       <TitreSection>Sécurité</TitreSection>
       <Groupe>

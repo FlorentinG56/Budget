@@ -41,7 +41,7 @@ export function BandeauAlertes() {
     const devise = ctx.comptes.find((c) => ctx.budget.has(c.id))?.devise ?? 'CAD'
     return calculerAlertes({
       aujourdhui: ctx.date, delaiJours: reglages.delaiAlerteJours, recurrences: ctx.recurrences, operations: ctx.operations, comptes: ctx.comptes,
-      restePeriode: etat.etat === 'actif' ? etat.jour.restePeriode : undefined, devise,
+      restePeriode: etat.etat === 'actif' ? etat.jour.restePeriode + (etat.resteACote ?? 0) : undefined, devise,
       projection: ctx.budget.size ? calculerProjection(ctx, ctx.budget, true, 62) : undefined,
       derniereSauvegarde: reglages.derniereSauvegarde, rappelSauvegardeJours: reglages.rappelSauvegardeJours,
       sauvegardeDisponible: true,

@@ -24,7 +24,7 @@ function Comparaison({ montant, reference, libelle, devise }: { montant: number;
   )
 }
 
-/** Revue d'un mois écoulé (comptes du budget de la quinzaine). L'ouvrir la marque comme vue (fin du bandeau). */
+/** Revue d'un mois écoulé (comptes du solde après charges). L'ouvrir la marque comme vue (fin du bandeau). */
 export function PageRevue({ mois }: { mois: Mois }) {
   const ctx = useContexteBudget()
   const objectifs = useObjectifs()
@@ -85,7 +85,7 @@ export function PageRevue({ mois }: { mois: Mois }) {
           ))}
         </Groupe>
       </>)}
-      <p className="px-1 text-[13px] text-encre-pale">Comptes du budget de la quinzaine. En rouge : plus que la référence, en vert : moins.</p>
+      <p className="px-1 text-[13px] text-encre-pale">Comptes du solde après charges. En rouge : plus que la référence, en vert : moins.</p>
     </Page>
   )
 }

@@ -158,8 +158,8 @@ export function EditionCompte({ id }: { id?: string }) {
       <TitreSection>Options</TitreSection>
       <Groupe>
         <div className="flex min-h-[50px] items-center justify-between gap-3 px-4 py-2">
-          <span className="text-[17px] text-encre">Compte dans le budget de la quinzaine</span>
-          <Interrupteur actif={inclus} surChange={setInclus} libelle="Compte dans le budget de la quinzaine" />
+          <span className="text-[17px] text-encre">Compte dans le solde après charges</span>
+          <Interrupteur actif={inclus} surChange={setInclus} libelle="Compte dans le solde après charges" />
         </div>
         {estCarte && (
           <Champ libelle="Remboursée depuis">

@@ -97,7 +97,7 @@ export function PagePeriode() {
         </div>
       </Groupe>
       <p className="px-1 text-[13px] leading-snug text-encre-pale">
-        Argent prévu pour un achat en dehors du budget de la quinzaine (chaussures…). Après la saisie d’une dépense, choisis « À côté du budget » : elle ne touche pas ton budget de la quinzaine et reste dans sa catégorie au bilan. Le reste non utilisé ira dans Sécurité en fin de période.
+        Argent prévu pour un achat en dehors du solde après charges (chaussures…). Après la saisie d’une dépense, choisis « À côté du budget » : elle ne touche pas ton solde après charges et reste dans sa catégorie au bilan. Le reste non utilisé ira dans Sécurité en fin de période.
       </p>
 
       <TitreSection>Charges de la période</TitreSection>
@@ -137,7 +137,7 @@ export function PagePeriode() {
           )
         })}
       </Groupe>
-      <p className="px-1 text-[13px] text-encre-pale">Dépensé chaque jour sur le budget de la quinzaine.</p>
+      <p className="px-1 text-[13px] text-encre-pale">Dépensé chaque jour sur le solde après charges.</p>
 
       <div className="flex gap-2">
         <Bouton variante="secondaire" onClick={() => nav.ouvrir(<PageBilan periodeId={periode.id} />)}>Par catégorie</Bouton>
