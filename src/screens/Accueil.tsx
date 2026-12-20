@@ -54,7 +54,7 @@ export function Accueil() {
   const carte = comptes?.find((c) => c.type === 'carte_credit' && c.compteRemboursementId === principal?.id)
   const autres = (comptes ?? []).filter((c) => c.id !== principal?.id && c.id !== carte?.id)
   const ops = operations ?? []
-  const dernieres = trierRecentes(ops.filter((o) => o.type === 'depense' && o.date <= date)).slice(0, 5)
+  const dernieres = trierRecentes(ops.filter((o) => o.type === 'depense' && o.date <= date)).slice(0, 3)
   const mapComptes = indexer(comptes)
   const voyage = voyageAccueil(voyages ?? [], date)
   const mapCats = indexer(categories)

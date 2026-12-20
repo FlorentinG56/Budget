@@ -18,14 +18,6 @@ import { PagePeriode } from './PagePeriode'
 
 const court = (d: string) => libelleCourt(d).replace(/ \d{4}$/, '')
 
-function Barre({ valeur, couleur = 'bg-bleu' }: { valeur: number; couleur?: string }) {
-  return (
-    <div className="h-2 overflow-hidden rounded-full bg-bleu-pale">
-      <div className={`h-full rounded-full ${couleur}`} style={{ width: `${Math.min(100, Math.max(0, valeur * 100))}%` }} />
-    </div>
-  )
-}
-
 export function CarteBudget({ devise }: { devise: Devise }) {
   const { etat } = useBudget()
   const nav = useNav()
@@ -58,32 +50,26 @@ export function CarteBudget({ devise }: { devise: Devise }) {
       const depense = depart - reste
       const negatif = reste < 0
       return (
-        <button type="button" onClick={() => nav.ouvrir(<PagePeriode />)} className="block w-full rounded-carte bg-white p-4 text-left shadow-carte active:bg-fond">
-          <p className="flex items-center justify-between text-[14px] font-medium text-encre-douce">
-            <span>Solde après charges de la quinzaine</span><IconeChevron taille={18} className="text-encre-pale" />
+        <button type="button" onClick={() => nav.ouvrir(<PagePeriode />)}
+          className={`block w-full rounded-[24px] p-5 text-left text-white shadow-carte active:opacity-90 ${negatif ? 'bg-rouge' : 'bg-bleu'}`}>
+          <p className="flex items-center justify-between text-[15px] font-medium text-white/85">
+            <span>Solde après charges de la quinzaine</span><IconeChevron taille={18} className="text-white/70" />
           </p>
-          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(reste, devise)}</p>
-          {negatif && <p className="text-[15px] font-semibold text-rouge">Dépassé de {formaterMontant(-reste, devise)}</p>}
-          <div className="mt-2 grid grid-cols-3 gap-2 rounded-[10px] bg-fond px-3 py-2 text-[13px]">
-            <span className="flex flex-col"><span className="text-encre-douce">Départ</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(depart, devise)}</span></span>
-            <span className="flex flex-col"><span className="text-encre-douce">Dépensé</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(depense, devise)}</span></span>
-            <span className="flex flex-col"><span className="text-encre-douce">Reste</span><span className={`text-[15px] font-semibold ${negatif ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(reste, devise)}</span></span>
+          <p className="text-[48px] font-bold leading-tight tracking-tight">{formaterMontant(reste, devise)}</p>
+          {negatif && <p className="text-[15px] font-semibold">Dépassé de {formaterMontant(-reste, devise)}</p>}
+          <div className="mt-2 flex gap-2">
+            <span className="flex flex-1 flex-col rounded-[14px] bg-white/15 px-3 py-2"><span className="text-[12px] text-white/85">Départ</span><span className="text-[16px] font-semibold">{formaterMontant(depart, devise)}</span></span>
+            <span className="flex flex-1 flex-col rounded-[14px] bg-white/15 px-3 py-2"><span className="text-[12px] text-white/85">Dépensé</span><span className="text-[16px] font-semibold">{formaterMontant(depense, devise)}</span></span>
           </div>
-          <div className="mt-3 space-y-2.5">
-            <div>
-              <p className="mb-1 flex justify-between text-[13px] text-encre-douce">
-                <span>Jour {jour.jourNumero} sur {jour.joursTotal} · {jour.joursRestants === 1 ? 'dernier jour' : `${jour.joursRestants} jours restants`}</span><span>jusqu’au {court(bornes.fin)}</span>
-              </p>
-              <Barre valeur={jour.jourNumero / jour.joursTotal} couleur="bg-encre-pale/60" />
-            </div>
-            <div>
-              <p className="mb-1 flex justify-between text-[13px] text-encre-douce">
-                <span>Part dépensée</span>
-                <span className={negatif ? 'text-rouge' : ''}>{depart > 0 ? Math.round((depense / depart) * 100) : 100} %</span>
-              </p>
-              <Barre valeur={depart > 0 ? depense / depart : 1} couleur={negatif ? 'bg-rouge' : 'bg-bleu'} />
-            </div>
-          </div>
+          <p className="mt-3 flex justify-between text-[13px] text-white/85">
+            <span>Jour {jour.jourNumero} sur {jour.joursTotal} · jusqu’au {court(bornes.fin)}</span>
+            <span>{depart > 0 ? Math.round((depense / depart) * 100) : 100} % dépensé</span>
+          </p>
+          <span className="mt-1.5 flex gap-[3px]" role="img" aria-label={`Jour ${jour.jourNumero} sur ${jour.joursTotal}`}>
+            {Array.from({ length: jour.joursTotal }, (_, i) => (
+              <span key={i} className={`h-2 flex-1 rounded-full ${i < jour.jourNumero ? 'bg-white' : 'bg-white/30'}`} />
+            ))}
+          </span>
         </button>
       )
     }
