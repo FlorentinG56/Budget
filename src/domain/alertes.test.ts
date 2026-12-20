@@ -39,7 +39,7 @@ describe('bandeaux d’alerte', () => {
     expect(textes({ recurrences: recs, delaiJours: 0 })).toEqual([])
   })
   it('budget de la quinzaine dépassé', () => {
-    expect(textes({ restePeriode: -1200 })).toEqual(['Budget de la quinzaine dépassé de 12,00 $'])
+    expect(textes({ restePeriode: -1200 })).toEqual(['Solde après charges de la quinzaine dépassé de 12,00 $'])
     expect(textes({ restePeriode: 0 })).toEqual([])
   })
   it('solde projeté négatif ce soir', () => {

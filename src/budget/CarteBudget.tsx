@@ -51,17 +51,20 @@ export function CarteBudget({ devise }: { devise: Devise }) {
     case 'a_valider': return <Validation etat={etat} devise={devise} />
     case 'actif': {
       const { jour, enveloppe, bornes } = etat
-      // Budget de la quinzaine (plus de budget par jour) : paie − charges de la période − dépenses déjà faites
+      // Solde après charges de la quinzaine (plus de budget par jour) : paie − charges de la période ; il baisse à chaque dépense
       const negatif = jour.restePeriode < 0
       return (
         <button type="button" onClick={() => nav.ouvrir(<PagePeriode />)} className="block w-full rounded-carte bg-white p-4 text-left shadow-carte active:bg-fond">
           <p className="flex items-center justify-between text-[14px] font-medium text-encre-douce">
-            <span>{negatif ? 'Budget de la quinzaine dépassé de' : 'Il te reste à dépenser sur la quinzaine'}</span><IconeChevron taille={18} className="text-encre-pale" />
+            <span>Solde après charges de la quinzaine</span><IconeChevron taille={18} className="text-encre-pale" />
           </p>
-          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(Math.abs(jour.restePeriode), devise)}</p>
-          <p className="text-[14px] text-encre-douce">
-            Sur {formaterMontant(enveloppe, devise)}, charges déjà retirées{jour.depenseAujourdhui > 0 && <> · dépensé aujourd’hui {formaterMontant(jour.depenseAujourdhui, devise)}</>}
-          </p>
+          <p className={`text-[44px] font-bold leading-tight tracking-tight ${negatif ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(jour.restePeriode, devise)}</p>
+          {negatif && <p className="text-[15px] font-semibold text-rouge">Dépassé de {formaterMontant(-jour.restePeriode, devise)}</p>}
+          <div className="mt-2 grid grid-cols-3 gap-2 rounded-[10px] bg-fond px-3 py-2 text-[13px]">
+            <span className="flex flex-col"><span className="text-encre-douce">Départ</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(enveloppe, devise)}</span></span>
+            <span className="flex flex-col"><span className="text-encre-douce">Dépensé</span><span className="text-[15px] font-semibold text-encre">{formaterMontant(jour.depensePeriode, devise)}</span></span>
+            <span className="flex flex-col"><span className="text-encre-douce">Reste</span><span className={`text-[15px] font-semibold ${negatif ? 'text-rouge' : 'text-encre'}`}>{formaterMontant(jour.restePeriode, devise)}</span></span>
+          </div>
           {etat.resteACote !== undefined && (
             <p className="mt-2 flex items-center justify-between rounded-[10px] bg-fond px-3 py-2 text-[14px]">
               <span className="text-encre">🛍️ Non affecté</span>
@@ -77,8 +80,8 @@ export function CarteBudget({ devise }: { devise: Devise }) {
             </div>
             <div>
               <p className="mb-1 flex justify-between text-[13px] text-encre-douce">
-                <span>Dépensé {formaterMontant(jour.depensePeriode, devise)} sur {formaterMontant(enveloppe, devise)}</span>
-                <span className={jour.restePeriode < 0 ? 'text-rouge' : ''}>reste {formaterMontant(jour.restePeriode, devise)}</span>
+                <span>Part dépensée</span>
+                <span className={jour.restePeriode < 0 ? 'text-rouge' : ''}>{enveloppe > 0 ? Math.round((jour.depensePeriode / enveloppe) * 100) : 100} %</span>
               </p>
               <Barre valeur={enveloppe > 0 ? jour.depensePeriode / enveloppe : 1} couleur={jour.restePeriode < 0 ? 'bg-rouge' : 'bg-bleu'} />
             </div>

@@ -57,7 +57,7 @@ export function calculerAlertes(p: ParamsAlertes): Alerte[] {
   // 1. Budget de la quinzaine dépassé
   if (p.restePeriode !== undefined && p.restePeriode < 0) {
     alertes.push({ id: `depasse-${p.aujourdhui}`, niveau: 'danger', icone: '🔴', cible: 'periode',
-      texte: `Budget de la quinzaine dépassé de ${formaterMontant(-p.restePeriode, p.devise)}` })
+      texte: `Solde après charges de la quinzaine dépassé de ${formaterMontant(-p.restePeriode, p.devise)}` })
   }
 
   // 2. Solde projeté négatif (premier jour)

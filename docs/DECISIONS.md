@@ -114,6 +114,6 @@ Complète le cahier des charges. Formulées de façon générale : aucune donné
 Le budget par jour n'était pas cohérent avec la vie réelle (une grosse épicerie met le jour à −100 $ pour 10 $ de budget). On n'affiche plus que le **reste à dépenser sur la quinzaine** : à la paie, paie − charges de la période = budget de la quinzaine (validation inchangée) ; chaque dépense le fait baisser. Avant la paie suivante, la fin de quinzaine (inchangée) répartit le solde entre épargne et sécurité.
 
 - Accueil : le grand chiffre = reste de la quinzaine (en rouge si dépassé), plus de « budget du jour » ni de « jours suivants ».
-- Alerte « Budget de la quinzaine dépassé » (au lieu du budget du jour).
+- Accueil : bloc « Solde après charges de la quinzaine » avec départ, dépensé, reste ; « Dépassé de … » en rouge si le reste est négatif. Alerte « Solde après charges de la quinzaine dépassé ».
 - Calendrier, page de la période, bilan, revue du mois : plus de jugement jour par jour (vert / rouge), seulement le dépensé.
 - Le calcul interne du budget par jour reste dans `domain/budget.ts` (projection du solde, voyages).
