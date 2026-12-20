@@ -30,7 +30,7 @@ export function EditionRecurrence({ id, genre }: { id?: string; genre: Genre }) 
   const [montant, setMontant] = useState('')
   const [compteId, setCompteId] = useState('')
   const [moyen, setMoyen] = useState<'compte' | 'carte'>('compte')
-  const [frequence, setFrequence] = useState<Frequence>(genre === 'revenus' ? '14_jours' : 'mensuel')
+  const [frequenceChoisie, setFrequence] = useState<Frequence>(genre === 'revenus' ? '14_jours' : 'mensuel')
   const [jour1, setJour1] = useState(1)
   const [jour2, setJour2] = useState(JOUR_FIN_DE_MOIS)
   const [dateDebut, setDateDebut] = useState(aujourdhui())
@@ -71,6 +71,7 @@ export function EditionRecurrence({ id, genre }: { id?: string; genre: Genre }) 
   const carte = comptes.find((c) => c.type === 'carte_credit' && c.compteRemboursementId === compteEffectif)
   const estCredit = type === 'credit'
   const estRevenu = type === 'revenu'
+  const frequence: Frequence = estCredit ? 'mensuel' : frequenceChoisie // un crédit est toujours mensuel
 
   const valeur = analyserMontant(montant)
   const valeurCapital = capital.trim() ? analyserMontant(capital) : undefined
@@ -163,17 +164,24 @@ export function EditionRecurrence({ id, genre }: { id?: string; genre: Genre }) 
 
       <TitreSection>Quand</TitreSection>
       <Groupe>
-        {estRevenu && (
+        {/* fréquence : revenus et charges fixes (ex. salle de sport toutes les 2 semaines) ; un crédit reste mensuel */}
+        {!estCredit && (
           <Champ libelle="Fréquence">
             <Choix value={frequence} onChange={(e) => setFrequence(e.target.value as Frequence)}>
-              <option value="14_jours">Toutes les 2 semaines</option>
-              <option value="deux_dates_par_mois">Deux dates par mois</option>
-              <option value="mensuel">Une fois par mois</option>
+              {estRevenu ? (<>
+                <option value="14_jours">Toutes les 2 semaines</option>
+                <option value="deux_dates_par_mois">Deux dates par mois</option>
+                <option value="mensuel">Une fois par mois</option>
+              </>) : (<>
+                <option value="mensuel">Une fois par mois</option>
+                <option value="14_jours">Toutes les 2 semaines</option>
+                <option value="deux_dates_par_mois">Deux dates par mois</option>
+              </>)}
             </Choix>
           </Champ>
         )}
         {frequence === '14_jours' ? (
-          <Champ libelle="Date d’un versement" aide="Les suivants : tous les 14 jours">
+          <Champ libelle={estRevenu ? 'Date d’un versement' : 'Date d’un prélèvement'} aide="Les suivants : tous les 14 jours">
             <Saisie type="date" value={dateDebut} onChange={(e) => e.target.value && setDateDebut(e.target.value)} />
           </Champ>
         ) : (
