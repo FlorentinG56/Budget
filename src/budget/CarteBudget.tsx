@@ -18,7 +18,8 @@ import { PagePeriode } from './PagePeriode'
 
 const court = (d: string) => libelleCourt(d).replace(/ \d{4}$/, '')
 
-export function CarteBudget({ devise }: { devise: Devise }) {
+/** reste : disponible du compte après charges à venir (calculé sur l'accueil) — même chiffre que le « disponible » du compte. */
+export function CarteBudget({ devise, reste: resteAligne }: { devise: Devise; reste?: number }) {
   const { etat } = useBudget()
   const nav = useNav()
   switch (etat.etat) {
@@ -45,9 +46,10 @@ export function CarteBudget({ devise }: { devise: Devise }) {
       const { jour, enveloppe, bornes } = etat
       // Solde après charges de la quinzaine (plus de budget par jour) : paie − charges de la période ; il baisse à chaque dépense
       // Un seul solde de départ : budget validé + non affecté (laissé sur le compte à la paie)
-      const reste = jour.restePeriode + (etat.resteACote ?? 0)
-      const depart = enveloppe + (etat.periode.aCote ?? 0)
-      const depense = depart - reste
+      // dépensé dans la quinzaine (dans le budget et « à côté ») ; le reste est aligné sur le disponible réel du compte
+      const depense = enveloppe + (etat.periode.aCote ?? 0) - (jour.restePeriode + (etat.resteACote ?? 0))
+      const reste = resteAligne ?? jour.restePeriode + (etat.resteACote ?? 0)
+      const depart = reste + depense
       const negatif = reste < 0
       return (
         <button type="button" onClick={() => nav.ouvrir(<PagePeriode />)}

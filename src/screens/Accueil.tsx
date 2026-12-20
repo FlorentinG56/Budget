@@ -8,6 +8,8 @@ import { IconeChevron } from '../components/Icones'
 import { LigneOperation } from '../components/LigneOperation'
 import { Carte, Ecran, TitreSection } from '../components/ui'
 import { CarteBudget } from '../budget/CarteBudget'
+import { chargesAVenirPeriode } from '../domain/budget'
+import { useBudget } from '../hooks/budget'
 import { DepensesQuinzaine } from '../budget/DepensesQuinzaine'
 import { RembourserCarte } from '../budget/RembourserCarte'
 import { useState } from 'react'
@@ -28,6 +30,7 @@ import { EditionCompte, ListeComptes, texteSolde } from './reglages/Comptes'
 export function Accueil() {
   const nav = useNav()
   const [remboursement, setRemboursement] = useState(false)
+  const { ctx: ctxBudget, etat: etatBudget } = useBudget()
   const comptes = useComptes()
   const categories = useCategories()
   const operations = useOperations()
@@ -53,7 +56,11 @@ export function Accueil() {
   const du = carte ? montantDuCarte(carte, ops, date) : 0
   const securite = objectifs.find((o) => o.id === reglages.objectifSecuriteId && o.compteId === principal?.id && !o.archive)
   const montantSecurite = securite ? soldeObjectif(securite, ops, date) : 0
-  const dispo = disponible(solde, carte ? du : 0, montantSecurite)
+  // charges fixes encore à prélever d'ici la fin de la quinzaine : le disponible est « après charges »,
+  // donc égal au solde après charges de la quinzaine affiché en haut
+  const finQuinzaine = etatBudget.etat === 'actif' ? etatBudget.bornes.fin : undefined
+  const chargesAVenir = ctxBudget && etatBudget.etat === 'actif' ? chargesAVenirPeriode(ctxBudget.recurrences, ctxBudget.operations, ctxBudget.budget, etatBudget.bornes) : 0
+  const dispo = disponible(solde, carte ? du : 0, montantSecurite) - chargesAVenir
 
   return (
     <Ecran titre="Accueil" action={<span className="inline-block pb-1.5 text-[15px] text-encre-douce first-letter:uppercase">{titreDate}</span>}>
@@ -77,7 +84,7 @@ export function Accueil() {
       <ConversionEpargne />
 
       {voyage && mapComptes.get(voyage.compteId) && <CarteVoyage voyage={voyage} compte={mapComptes.get(voyage.compteId)!} />}
-      <CarteBudget devise={principal?.devise ?? 'CAD'} />
+      <CarteBudget devise={principal?.devise ?? 'CAD'} reste={principal ? dispo : undefined} />
       <DepensesQuinzaine devise={principal?.devise ?? 'CAD'} />
 
       {principal && (
@@ -95,8 +102,11 @@ export function Accueil() {
             {securite && (
               <p className="flex justify-between"><span className="text-encre-douce">dont 🛟 sécurité</span><span className="font-semibold text-encre">{formaterMontant(-montantSecurite, principal.devise)}</span></p>
             )}
-            {(securite || (carte && du !== 0)) && (
-              <p className="flex justify-between border-t border-trait pt-1"><span className="font-semibold text-encre">Disponible</span>
+            {chargesAVenir > 0 && (
+              <p className="flex justify-between"><span className="text-encre-douce">Charges à venir{finQuinzaine ? ` d’ici le ${Number(finQuinzaine.slice(8))}` : ''}</span><span className="font-semibold text-encre">{formaterMontant(-chargesAVenir, principal.devise)}</span></p>
+            )}
+            {(securite || (carte && du !== 0) || chargesAVenir > 0) && (
+              <p className="flex justify-between border-t border-trait pt-1"><span className="font-semibold text-encre">Disponible après charges</span>
                 <span className={`text-[18px] font-bold ${dispo < 0 ? 'text-rouge' : 'text-bleu'}`}>{formaterMontant(dispo, principal.devise)}</span></p>
             )}
           </div>

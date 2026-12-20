@@ -273,3 +273,19 @@ describe('à côté du budget', () => {
     expect(versSecuriteEnFin({ enveloppe: 50000, depense: 52000, ecart: -2000 }, -1000)).toEqual({ budget: 0, aCote: 0 })
   })
 })
+
+describe('charges à venir de la période', () => {
+  it('compte les échéances non encore prélevées du budget, pas les revenus ni les autres comptes', async () => {
+    const { chargesAVenirPeriode } = await import('./budget')
+    const b = { debut: '2026-11-11', fin: '2026-11-24' }
+    const recs = [
+      rec({ id: 'loyer', montant: 120000, jours: [20], derniereEcheanceGeneree: '2026-10-20' }),
+      rec({ id: 'gym', montant: 2500, frequence: '14_jours', jours: [], dateDebut: '2026-11-05', derniereEcheanceGeneree: '2026-11-19' }),
+      rec({ id: 'deja', montant: 5000, jours: [12], derniereEcheanceGeneree: '2026-11-12' }),
+      rec({ id: 'fr', montant: 9000, jours: [21], compteId: 'ca' }),
+      rec({ id: 'paie2', type: 'revenu', montant: 90000, jours: [22] }),
+      rec({ id: 'pause', montant: 7000, jours: [23], actif: false }),
+    ]
+    expect(chargesAVenirPeriode(recs, [], budget, b)).toBe(120000)
+  })
+})

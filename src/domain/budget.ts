@@ -293,3 +293,16 @@ export function resteACote(periode: Periode, operations: Operation[], budget: Se
 export function versSecuriteEnFin(bilan: Bilan, resteCote: Centimes): { budget: Centimes; aCote: Centimes } {
   return { budget: Math.max(0, bilan.ecart), aCote: Math.max(0, resteCote) }
 }
+
+/**
+ * Charges fixes (et crédits) des comptes du budget encore à prélever d'ici la fin de la période.
+ * Sert à aligner « solde après charges de la quinzaine » et « disponible » : disponible du compte − ces charges.
+ */
+export function chargesAVenirPeriode(recurrences: Recurrence[], operations: Operation[], budget: Set<string>, b: Bornes): Centimes {
+  let total = 0
+  for (const r of recurrences) {
+    if (!r.actif || r.type === 'revenu' || !budget.has(r.compteId)) continue
+    total += echeancesAVenir(r, operations, b.debut, b.fin).length * r.montant
+  }
+  return total
+}
